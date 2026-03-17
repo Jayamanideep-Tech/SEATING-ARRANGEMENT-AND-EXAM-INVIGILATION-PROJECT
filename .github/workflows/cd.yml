@@ -1,0 +1,30 @@
+﻿name: CD (Render)
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render deploy (API)
+        env:
+          DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_API }}
+        run: |
+          if [ -z "$DEPLOY_HOOK" ]; then
+            echo "RENDER_DEPLOY_HOOK_API not set; skipping."
+            exit 0
+          fi
+          curl -fsSL -X POST "$DEPLOY_HOOK"
+
+      - name: Trigger Render deploy (Frontend)
+        env:
+          DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_FRONTEND }}
+        run: |
+          if [ -z "$DEPLOY_HOOK" ]; then
+            echo "RENDER_DEPLOY_HOOK_FRONTEND not set; skipping."
+            exit 0
+          fi
+          curl -fsSL -X POST "$DEPLOY_HOOK"
