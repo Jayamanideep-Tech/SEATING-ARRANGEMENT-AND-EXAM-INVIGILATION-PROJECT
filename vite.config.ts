@@ -7,6 +7,20 @@ export default defineConfig({
   server: {
     host: "::",
     port: 8080,
+    proxy: {
+      "/api/invigilation": {
+        target: "http://127.0.0.1:5001",
+        changeOrigin: true,
+      },
+    },
+  },
+  preview: {
+    proxy: {
+      "/api/invigilation": {
+        target: "http://127.0.0.1:5001",
+        changeOrigin: true,
+      },
+    },
   },
   plugins: [
     react(),

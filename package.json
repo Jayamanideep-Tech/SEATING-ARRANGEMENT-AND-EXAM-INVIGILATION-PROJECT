@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:mail": "node scripts/dev-with-mail.cjs",
+    "mail-api": "python app.py",
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",

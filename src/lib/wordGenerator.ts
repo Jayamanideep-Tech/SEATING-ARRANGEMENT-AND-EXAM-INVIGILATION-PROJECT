@@ -18,6 +18,7 @@ import {
   VerticalMergeType,
 } from 'docx';
 import { SeatingArrangement, AttendanceSheet, FeedbackReportRow } from '@/types';
+import { APP_LOGO_PATH } from '@/constants/branding';
 
 export const generateArchitectureDocument = async (
   arrangement: SeatingArrangement,
@@ -85,6 +86,33 @@ export const generateArchitectureDocument = async (
 
     return await Packer.toBlob(fallbackDoc);
   }
+};
+
+const loadLogoArrayBuffer = async (logoUrl: string): Promise<ArrayBuffer | null> => {
+  try {
+    const logoResponse = await fetch(logoUrl);
+    const logoBlob = await logoResponse.blob();
+    return await logoBlob.arrayBuffer();
+  } catch {
+    return null;
+  }
+};
+
+const createLogoParagraph = (logoArrayBuffer: ArrayBuffer | null, width = 220, height = 70): Paragraph | null => {
+  if (!logoArrayBuffer) {
+    return null;
+  }
+
+  return new Paragraph({
+    alignment: AlignmentType.CENTER,
+    spacing: { after: 120 },
+    children: [
+      new ImageRun({
+        data: logoArrayBuffer,
+        transformation: { width, height },
+      }),
+    ],
+  });
 };
 
 const createSeatingTable = (
@@ -788,6 +816,8 @@ const createAttendanceTable = (
 export const generateSetsCountDocument = async (
   arrangements: SeatingArrangement[]
 ): Promise<Blob> => {
+  const logoArrayBuffer = await loadLogoArrayBuffer(APP_LOGO_PATH);
+  const logoParagraph = createLogoParagraph(logoArrayBuffer);
   const detailRowsMap = new Map<string, {
     date: string;
     time: string;
@@ -890,6 +920,7 @@ export const generateSetsCountDocument = async (
     sections: [{
       properties: {},
       children: [
+        ...(logoParagraph ? [logoParagraph] : []),
         new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'EXAM DEPARTMENT SETS COUNT REPORT', bold: true, size: 28 })] }),
         new Paragraph({ spacing: { after: 140 }, children: [] }),
         new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: detailTableRows }),
@@ -911,6 +942,8 @@ export const generateSetsCountDocument = async (
 export const generateClassroomPapersCountDocument = async (
   arrangements: SeatingArrangement[]
 ): Promise<Blob> => {
+  const logoArrayBuffer = await loadLogoArrayBuffer(APP_LOGO_PATH);
+  const logoParagraph = createLogoParagraph(logoArrayBuffer);
   const rowsByDate = new Map<string, {
     date: string;
     time: string;
@@ -1020,6 +1053,7 @@ export const generateClassroomPapersCountDocument = async (
     return {
       properties: {},
       children: [
+        ...(logoParagraph ? [logoParagraph] : []),
         new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `CLASSROOM QUESTION PAPERS COUNT - ${date}`, bold: true, size: 26 })] }),
         new Paragraph({ spacing: { after: 160 }, children: [] }),
         new Table({
@@ -1121,8 +1155,6 @@ const createReportCell = (text: string, alignment: AlignmentType = AlignmentType
   new TableCell({
     children: [new Paragraph({ alignment, children: [new TextRun({ text })] })],
   });
-
-
 
 
 

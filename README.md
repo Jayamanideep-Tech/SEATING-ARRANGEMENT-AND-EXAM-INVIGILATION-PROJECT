@@ -35,6 +35,22 @@ npm install docx file-saver
 npm run dev
 ```
 
+For exam invigilation email sending, the easiest option is to start both the React app and the mail API together:
+
+```sh
+npm run dev:mail
+```
+
+If you prefer separate terminals, run the mail API in a second terminal from the same folder:
+
+```sh
+npm run mail-api
+```
+
+The mail API uses the faculty email from the uploaded Excel file as the recipient. You can provide sender SMTP settings either in `.env` or directly on the Exam Invigilation page.
+
+The project root also includes `app.py`, which starts the invigilation mail API on `127.0.0.1:5001`.
+
 **Edit a file directly in GitHub**
 
 - Navigate to the desired file(s).

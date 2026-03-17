@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Download, Filter, MessageSquare } from 'lucide-react';
+import { ArrowLeft, Download, Filter, MessageSquare, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -9,8 +9,7 @@ import { toast } from 'sonner';
 import { generateArchitectureDocument, generateAttendanceDocument, generateSetsCountDocument, generateClassroomPapersCountDocument, generateFeedbackReportDocument } from '@/lib/wordGenerator';
 import { generateAttendanceSheets } from '@/lib/attendanceGenerator';
 import { APP_LOGO_PATH } from '@/constants/branding';
-
-import { saveAs } from 'file-saver';
+import { downloadBlobSafely } from '@/lib/download';
 
 const LOGO_URL = APP_LOGO_PATH;
 
@@ -79,7 +78,7 @@ export default function ArchitecturePage() {
     try {
       toast.info('Generating Feedback report...');
       const blob = await generateFeedbackReportDocument(feedbackRows, LOGO_URL);
-      saveAs(blob, 'Feedback_Report.docx');
+      downloadBlobSafely(blob, 'Feedback_Report.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
       toast.success('Feedback report downloaded');
     } catch (error) {
       console.error('Error generating feedback report:', error);
@@ -115,7 +114,7 @@ export default function ArchitecturePage() {
     try {
       toast.info('Generating architecture document...');
       const blob = await generateArchitectureDocument(arrangement, LOGO_URL);
-      saveAs(blob, `Architecture_${arrangement.classroom}_${arrangement.date.replace(/\//g, '-')}_${arrangement.time.replace(/:/g, '-')}.docx`);
+      downloadBlobSafely(blob, `Architecture_${arrangement.classroom}_${arrangement.date.replace(/\//g, '-')}_${arrangement.time.replace(/:/g, '-')}.docx`, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
       toast.success('Architecture downloaded successfully');
     } catch (error: any) {
       console.error('Error generating architecture:', error);
@@ -126,7 +125,7 @@ export default function ArchitecturePage() {
     try {
       toast.info('Generating students architecture document...');
       const blob = await generateArchitectureDocument(arrangement, LOGO_URL, false);
-      saveAs(blob, `Students_Architecture_${arrangement.classroom}_${arrangement.date.replace(/\//g, '-')}_${arrangement.time.replace(/:/g, '-')}.docx`);
+      downloadBlobSafely(blob, `Students_Architecture_${arrangement.classroom}_${arrangement.date.replace(/\//g, '-')}_${arrangement.time.replace(/:/g, '-')}.docx`, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
       toast.success('Students architecture downloaded successfully');
     } catch (error: any) {
       console.error('Error generating students architecture:', error);
@@ -139,7 +138,7 @@ export default function ArchitecturePage() {
       toast.info('Generating attendance sheets...');
       const sheets = generateAttendanceSheets([arrangement]);
       const blob = await generateAttendanceDocument(sheets, LOGO_URL);
-      saveAs(blob, `Attendance_${arrangement.classroom}_${arrangement.date.replace(/\//g, '-')}_${arrangement.time.replace(/:/g, '-')}.docx`);
+      downloadBlobSafely(blob, `Attendance_${arrangement.classroom}_${arrangement.date.replace(/\//g, '-')}_${arrangement.time.replace(/:/g, '-')}.docx`, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
       toast.success('Attendance sheet downloaded successfully');
     } catch (error: any) {
       console.error('Error generating attendance:', error);
@@ -158,7 +157,7 @@ export default function ArchitecturePage() {
       
       for (const arrangement of filteredArrangements) {
         const blob = await generateArchitectureDocument(arrangement, LOGO_URL);
-        saveAs(blob, `Architecture_${arrangement.classroom}_${arrangement.date.replace(/\//g, '-')}_${arrangement.time.replace(/:/g, '-')}.docx`);
+        downloadBlobSafely(blob, `Architecture_${arrangement.classroom}_${arrangement.date.replace(/\//g, '-')}_${arrangement.time.replace(/:/g, '-')}.docx`, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
         // Small delay between downloads
         await new Promise(resolve => setTimeout(resolve, 500));
       }
@@ -178,7 +177,7 @@ export default function ArchitecturePage() {
     try {
       toast.info('Generating Sets Count report...');
       const blob = await generateSetsCountDocument(arrangements);
-      saveAs(blob, 'Sets_Count_Report.docx');
+      downloadBlobSafely(blob, 'Sets_Count_Report.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
       toast.success('Sets Count report downloaded');
     } catch (error) {
       console.error('Error generating sets count report:', error);
@@ -195,7 +194,7 @@ export default function ArchitecturePage() {
     try {
       toast.info('Generating Classroom Papers Count report...');
       const blob = await generateClassroomPapersCountDocument(arrangements);
-      saveAs(blob, 'Classroom_Papers_Count_Report.docx');
+      downloadBlobSafely(blob, 'Classroom_Papers_Count_Report.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
       toast.success('Classroom Papers Count report downloaded');
     } catch (error) {
       console.error('Error generating classroom papers count report:', error);
@@ -303,6 +302,15 @@ export default function ArchitecturePage() {
               >
                 <Download className="w-4 h-4" />
                 Download Feedback Report
+              </Button>
+              <Button
+                onClick={() => navigate('/exam-invigilation')}
+                variant="outline"
+                className="w-full gap-2 md:w-auto"
+                disabled={arrangements.length === 0}
+              >
+                <ShieldCheck className="w-4 h-4" />
+                Exam Invigilation
               </Button>
 
               {showResults && filteredArrangements.length > 0 && (

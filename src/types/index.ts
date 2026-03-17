@@ -50,6 +50,7 @@ export interface AttendanceSheet {
   courseName: string;
   subjectName: string;
   courseCode: string;
+  includeSetNameColumn?: boolean;
   students: {
     srNo: number;
     prn: string;
@@ -72,5 +73,37 @@ export interface FeedbackReportRow {
   branch: string;
   setName: string;
   feedback: string;
+}
+
+export interface FacultyMember {
+  id: number;
+  name: string;
+  email: string;
+  department: string;
+}
+
+export interface InvigilationRoom {
+  id: number;
+  classroom: string;
+  date: string;
+  time: string;
+  capacity: number;
+  setA: string;
+  setB: string;
+}
+
+export interface InvigilationAssignment {
+  id: string;
+  facultyId: number;
+  facultyName: string;
+  facultyEmail: string;
+  facultyDepartment: string;
+  classroom: string;
+  date: string;
+  time: string;
+  capacity: number;
+  setA: string;
+  setB: string;
+  emailSent?: boolean;
 }
 
