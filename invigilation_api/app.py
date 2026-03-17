@@ -136,7 +136,7 @@ def send_mails():
                 f"Dear {item['name']},\n\n"
                 "You have been assigned for the following Sandip University exam invigilation duties:\n\n"
                 + "\n".join(lines)
-                + "\n\nPlease be present at least 15 minutes before each exam.\n\n"
+                + "\n\nPlease be present at least 30 minutes before each exam.\n\n"
                 + "Regards,\nExam Department"
             )
             _send_assignment_email(item["email"], subject, body, smtp_config)
